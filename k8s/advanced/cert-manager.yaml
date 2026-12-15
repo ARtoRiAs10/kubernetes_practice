@@ -1,0 +1,18 @@
+# TLS for practice.local via cert-manager (requires cert-manager installed in cluster).
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: practice-selfsigned
+  namespace: practice
+spec:
+  selfSigned: {}
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: practice-tls
+  namespace: practice
+spec:
+  secretName: practice-tls
+  dnsNames: ["practice.local"]
+  issuerRef: {name: practice-selfsigned, kind: Issuer}

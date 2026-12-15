@@ -10,6 +10,9 @@ root = Path(__file__).resolve().parents[1]
 docs = [d for d in yaml.safe_load_all(Path(root / "k8s/base/all.yaml").read_text()) if d]
 kinds = [d["kind"] for d in docs]
 print(f"base manifests: {len(docs)} objects -> {sorted(set(kinds))}")
+import glob as _g
+adv = [d for f in sorted(_g.glob(str(root / "k8s/advanced/*.yaml"))) for d in yaml.safe_load_all(Path(f).read_text()) if d]
+print(f"advanced manifests: {len(adv)} objects -> {sorted({d['kind'] for d in adv})}")
 t0 = time.perf_counter()
 for _ in range(100):
     list(yaml.safe_load_all(Path(root / "k8s/base/all.yaml").read_text()))

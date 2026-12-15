@@ -1,0 +1,6 @@
+apiVersion: v2
+name: web
+description: kubernetes_practice web app (Helm alternative to the Kustomize base)
+type: application
+version: 1.0.0
+appVersion: "1.0.0"

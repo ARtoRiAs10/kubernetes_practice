@@ -52,3 +52,39 @@ def test_kustomize_overlays_render():
         kinds = {d["kind"] for d in yaml.safe_load_all(out.stdout) if d}
         assert "Deployment" in kinds
 from pathlib import Path
+
+
+# --- expansion pass: advanced objects + Helm chart ---
+def test_advanced_manifests_parse_and_cover_topics():
+    import glob
+    kinds = set()
+    for path in glob.glob("k8s/advanced/*.yaml"):
+        for d in yaml.safe_load_all(Path(path).read_text()):
+            if d:
+                kinds.add(d["kind"])
+    assert {"NetworkPolicy", "ServiceAccount", "Role", "RoleBinding",
+            "Job", "CronJob", "StatefulSet", "PersistentVolumeClaim"} <= kinds
+    # CRD-based kinds (cert-manager / Argo) parse too:
+    assert {"Issuer", "Certificate", "Application", "Rollout"} <= kinds
+
+
+def test_network_policy_default_deny_and_rbac_least_privilege():
+    docs = load_all("k8s/advanced/network-policy.yaml")
+    types = {tuple(p["spec"]["policyTypes"]) for p in docs}
+    assert ("Ingress", "Egress") in types  # default-deny both ways
+    rbac = load_all("k8s/advanced/service-account-rbac.yaml")
+    role = by_kind(rbac, "Role")[0]
+    assert role["rules"][0]["resources"] == ["configmaps"]
+    assert role["rules"][0]["verbs"] == ["get", "list"]  # read-only, one resource
+
+
+def test_helm_chart_lints_and_renders():
+    import shutil, subprocess
+    if shutil.which("helm") is None:
+        pytest.skip("helm not installed")
+    lint = subprocess.run(["helm", "lint", "helm/web"], capture_output=True, text=True, check=False)
+    assert lint.returncode == 0, lint.stderr + lint.stdout
+    out = subprocess.run(["helm", "template", "test", "helm/web"], capture_output=True, text=True, check=False)
+    assert out.returncode == 0, out.stderr
+    kinds = {d["kind"] for d in yaml.safe_load_all(out.stdout) if d}
+    assert {"Deployment", "Service", "ConfigMap", "Ingress", "HorizontalPodAutoscaler"} <= kinds

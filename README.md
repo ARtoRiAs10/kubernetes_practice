@@ -1,6 +1,6 @@
 # kubernetes_practice — production-shaped Kubernetes, taught by manifests
 
-Learn Kubernetes by applying tested, production-shaped manifests: a tiny stdlib HTTP app (`app/`) deployed with resource limits, probes, a hardened securityContext, PDB + HPA, and Kustomize overlays so **dev and prod differ by values, not structure**.
+Learn Kubernetes by applying tested, production-shaped manifests: a tiny stdlib HTTP app (`app/`) deployed with resource limits, probes, a hardened securityContext, PDB + HPA, Kustomize overlays so **dev and prod differ by values, not structure** — plus advanced manifests (NetworkPolicy, RBAC, Jobs/CronJobs, StatefulSet+PVC, cert-manager TLS, ArgoCD GitOps, Argo Rollouts canary), a **Helm chart** alternative, and 8 real-world drills in [`scenarios/`](scenarios/README.md). Framework guide: [`docs/FRAMEWORKS.md`](docs/FRAMEWORKS.md).
 
 ## Quick start
 ```bash
@@ -25,10 +25,10 @@ python benchmarks/bench.py
 ## Benchmark results (measured — [BENCHMARKS.md](BENCHMARKS.md))
 | What | Before | After |
 |---|---|---|
-| Manifests | 0 (title-only repo) | **8 objects** (Namespace→HPA) |
+| Manifests | 0 (title-only repo) | **8 base + 15 advanced objects** + Helm chart (5 rendered kinds) |
 | `kubectl kustomize k8s/base` render | — | **0.076 s** |
 | Overlay renders | — | dev + prod both pass (CI + tests) |
-| Tests | 0 | **9 passing** |
+| Tests | 0 | **12 passing** (incl. helm lint/template + advanced-manifest contracts) |
 
 ## What improved — X improved Y by doing Z
 | X (before) | Improved Y (after) | By doing Z |

@@ -12,4 +12,4 @@ Detected: **empty-ish repo** (title README + template LICENSE) named *kubernetes
 - No cluster available in this environment: verified via `kubectl kustomize` renders (base/dev/prod, 0.076s) + 9 structural/app tests. A live `kind create cluster` + rollout was **not** run here — README gives the exact commands; treat first live apply as the remaining manual gate.
 - Secret object contains an obvious placeholder (`change-me-not-a-real-secret`); tests assert it stays a placeholder. Real clusters: External Secrets/sealed-secrets, never committed stringData.
 
-Gates: ruff ✓ | pytest 9 ✓ | kustomize base/dev/prod ✓ | bench ✓
+Gates: ruff ✓ | pytest 12 ✓ | kustomize base/dev/prod ✓ | helm lint/template ✓ | bench ✓

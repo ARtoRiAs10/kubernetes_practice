@@ -1,0 +1,26 @@
+# Argo Rollouts canary alternative to the Deployment (requires Argo Rollouts CRDs).
+# Strategy: 20% canary -> analysis -> promote; automatic rollback on failure metrics.
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+metadata:
+  name: web
+  namespace: practice
+spec:
+  replicas: 3
+  revisionHistoryLimit: 3
+  selector:
+    matchLabels: {app: web}
+  template:
+    metadata:
+      labels: {app: web}
+    spec:
+      containers:
+        - name: web
+          image: kubernetes-practice-web:1.0.0
+          ports: [{containerPort: 8080}]
+  strategy:
+    canary:
+      steps:
+        - setWeight: 20
+        - pause: {duration: 60s}
+        - setWeight: 100

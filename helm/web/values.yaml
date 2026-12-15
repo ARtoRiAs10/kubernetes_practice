@@ -1,0 +1,21 @@
+replicaCount: 2
+image:
+  repository: kubernetes-practice-web
+  tag: "1.0.0"
+  pullPolicy: IfNotPresent
+service:
+  port: 80
+ingress:
+  enabled: true
+  host: practice.local
+  className: nginx
+resources:
+  requests: {cpu: 100m, memory: 64Mi}
+  limits: {cpu: 500m, memory: 128Mi}
+config:
+  GREETING: "Hello from kubernetes_practice (Helm)"
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 6
+  targetCPUUtilizationPercentage: 70

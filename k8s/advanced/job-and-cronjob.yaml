@@ -1,0 +1,32 @@
+# One-off migration Job (run-to-completion) + nightly CronJob (same image, different command).
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: db-migrate
+  namespace: practice
+spec:
+  backoffLimit: 2
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: migrate
+          image: busybox:1.36
+          command: ["sh", "-c", "echo migrating && sleep 2"]
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: nightly-cleanup
+  namespace: practice
+spec:
+  schedule: "0 3 * * *"
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: cleanup
+              image: busybox:1.36
+              command: ["sh", "-c", "echo cleaning up practice resources"]

@@ -1,0 +1,51 @@
+# Stateful workload example: stable identity + per-pod PVC (Postgres-shaped demo).
+# NOTE: practice placeholder password via Secret — real clusters: operator + external secrets.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: data-db-0
+  namespace: practice
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests: {storage: 1Gi}
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: db
+  namespace: practice
+spec:
+  serviceName: db-headless
+  replicas: 1
+  selector:
+    matchLabels: {app: db}
+  template:
+    metadata:
+      labels: {app: db}
+    spec:
+      containers:
+        - name: db
+          image: postgres:16-alpine
+          env:
+            - {name: POSTGRES_DB, value: practice}
+            - {name: POSTGRES_PASSWORD, valueFrom: {secretKeyRef: {name: app-secret, key: DEMO_TOKEN}}}
+          ports: [{containerPort: 5432}]
+          volumeMounts:
+            - {name: data, mountPath: /var/lib/postgresql/data}
+  volumeClaimTemplates:
+    - metadata: {name: data}
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources: {requests: {storage: 1Gi}}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: db-headless
+  namespace: practice
+spec:
+  clusterIP: None
+  selector: {app: db}
+  ports:
+    - {port: 5432, targetPort: 5432}

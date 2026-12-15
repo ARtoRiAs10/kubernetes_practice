@@ -11,9 +11,11 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: "3.12", cache: pip}
       - uses: azure/setup-kubectl@v4
+      - uses: azure/setup-helm@v4
       - run: pip install -r requirements-dev.txt
       - run: ruff check .
       - run: python -m pytest -q
       - run: python benchmarks/bench.py
       - run: kubectl kustomize k8s/base >/dev/null && kubectl kustomize k8s/overlays/dev >/dev/null && kubectl kustomize k8s/overlays/prod >/dev/null
+      - run: helm lint helm/web && helm template test helm/web >/dev/null
       - run: docker build -t k8s-practice-web:test app
