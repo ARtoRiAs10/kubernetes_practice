@@ -11,7 +11,7 @@ jobs:
       - uses: actions/setup-python@v7
         with: {python-version: "3.12", cache: pip}
       - uses: azure/setup-kubectl@v5
-      - uses: azure/setup-helm@v4
+      - uses: azure/setup-helm@v5
       - run: pip install -r requirements-dev.txt
       - run: ruff check .
       - run: python -m pytest -q
