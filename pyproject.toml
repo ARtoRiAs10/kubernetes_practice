@@ -1,0 +1,15 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "kubernetes-practice"
+version = "1.0.0"
+description = "Kubernetes practice: production-shaped manifests, Kustomize overlays, kind, validated by tests"
+requires-python = ">=3.11"
+dependencies = ["pyyaml>=6.0"]
+
+[tool.ruff]
+line-length = 120
+[tool.pytest.ini_options]
+testpaths = ["tests"]

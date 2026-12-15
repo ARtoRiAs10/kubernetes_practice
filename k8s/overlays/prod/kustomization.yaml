@@ -1,0 +1,15 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: practice-prod
+resources:
+  - ../../base
+images:
+  - name: kubernetes-practice-web
+    newName: kubernetes-practice-web
+    newTag: "1.0.0"  # pin a real registry tag before any real deploy
+patches:
+  - target: {kind: Deployment, name: web}
+    patch: |-
+      - op: replace
+        path: /spec/replicas
+        value: 3
